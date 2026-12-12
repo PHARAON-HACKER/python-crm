@@ -1,5 +1,12 @@
 /.local/
 /materials/
+/templates_only/
+/Task_2_python_crm_v2/
+/Task_2_CODEX_PROMPT_v2.md
+/Task_2_WORK_PLAN_v2.md
+/CODEX_PROMPT.md
+/WORK_PLAN.md
+/venv/
 /*.docx
 /*.zip
 .env
