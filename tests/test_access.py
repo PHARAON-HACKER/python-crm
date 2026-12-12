@@ -101,3 +101,24 @@ def test_delete_requires_permission_confirmation_and_csrf(product: Product) -> N
     assert Product.objects.filter(pk=product.pk).exists()
     assert client.post(path, HTTP_X_CSRFTOKEN=token).status_code == 302
     assert not Product.objects.exists()
+
+
+def test_staff_flag_alone_never_grants_write_access(
+    client: Client, product: Product
+) -> None:
+    staff = User.objects.create_user("staff", is_staff=True)
+    client.force_login(staff)
+    assert client.get("/admin/").status_code == 200
+    own_page = f"/admin/auth/user/{staff.pk}/change/"
+    assert client.post(own_page, {"is_superuser": "on"}).status_code == 403
+    staff.refresh_from_db()
+    assert not staff.is_superuser
+    root = "/admin/products/product/"
+    assert client.get(root).status_code == 403
+    staff.groups.add(Group.objects.get(name="Маркетолог"))
+    assert client.get(root).status_code == 200
+    assert client.get(root + "add/").status_code == 403
+    assert client.post(f"{root}{product.pk}/change/", {"cost": 1}).status_code == 403
+    assert (
+        client.post(f"{root}{product.pk}/delete/", {"post": "yes"}).status_code == 403
+    )
