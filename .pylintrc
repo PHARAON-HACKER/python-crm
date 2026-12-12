@@ -3,6 +3,7 @@ load-plugins=pylint_django
 django-settings-module=crm.settings
 ignore-paths=(^|.*[\\/])(migrations[\\/].*|settings\.py|manage\.py|apps\.py)$
 persistent=no
+ignore=migrations,settings.py,manage.py,apps.py
 
 [MESSAGES CONTROL]
 disable=raw-checker-failed,
