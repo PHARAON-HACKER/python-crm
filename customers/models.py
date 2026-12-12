@@ -6,11 +6,15 @@ class Customer(models.Model):
     """Один лид и один контракт могут участвовать только в одной связи."""
 
     lead = models.OneToOneField(
-        "leads.Lead", models.PROTECT, related_name="customer",
+        "leads.Lead",
+        models.PROTECT,
+        related_name="customer",
         verbose_name="Потенциальный клиент",
     )
     contract = models.OneToOneField(
-        "contracts.Contract", models.PROTECT, related_name="customer",
+        "contracts.Contract",
+        models.PROTECT,
+        related_name="customer",
         verbose_name="Контракт",
     )
 
