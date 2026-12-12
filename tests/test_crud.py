@@ -138,6 +138,31 @@ def test_database_constraints(campaign: Advertisement, contract: Contract) -> No
     assert campaign.budget == 400 and contract.end_date >= contract.start_date
 
 
+def test_campaign_status_transitions(client: Client, campaign: Advertisement) -> None:
+    client.force_login(employee("Маркетолог"))
+    data = {
+        "name": "Сезон",
+        "product": campaign.product_id,
+        "budget": 0,
+        "channel": "Почта",
+    }
+    edit = f"/ads/{campaign.pk}/edit/"
+    assert (
+        client.post("/ads/new/", {**data, "status": "finished"})
+        .context["form"]
+        .has_error("status")
+    )
+    assert (
+        client.post(edit, {**data, "status": "draft"})
+        .context["form"]
+        .has_error("status")
+    )
+    for status in ("finished", "active"):
+        assert client.post(edit, {**data, "status": status}).status_code == 302
+        campaign.refresh_from_db()
+        assert campaign.status == status
+
+
 @pytest.mark.django_db(transaction=True)
 def test_conversion_preserves_attribution(
     client: Client, lead: Lead, contract: Contract

@@ -12,6 +12,19 @@ class AdvertisementForm(forms.ModelForm):
         model = Advertisement
         fields = ("name", "product", "channel", "budget", "status")
 
+    def clean_status(self) -> str:
+        """Завершить можно запущенную кампанию. Историю запуска сохраняем."""
+        selected: str = self.cleaned_data["status"]
+        statuses = Advertisement.Status
+        previous = self.instance.status if self.instance.pk else statuses.DRAFT
+        if previous == statuses.DRAFT and selected == statuses.FINISHED:
+            raise forms.ValidationError("Сначала запустите кампанию.")
+        if previous != statuses.DRAFT and selected == statuses.DRAFT:
+            raise forms.ValidationError(
+                "Запущенную кампанию нельзя вернуть в черновики."
+            )
+        return selected
+
     def clean_product(self) -> Product:
         """Смена услуги не должна менять историю уже привлечённых лидов."""
         product: Product = self.cleaned_data["product"]
