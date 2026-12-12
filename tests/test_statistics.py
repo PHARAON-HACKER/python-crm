@@ -16,6 +16,8 @@ from customers.models import Customer
 from leads.models import Lead
 from products.models import Product
 
+from .conftest import make_contract
+
 
 def metrics() -> list[tuple[int, int, Decimal, Decimal | None]]:
     rows = AdvertisementStatisticsView().get_queryset()
@@ -57,3 +59,24 @@ def test_statistics_follow_current_contract(lead: Lead, contract: Contract) -> N
     assert metrics() == [(1, 1, Decimal("350.25"), Decimal("0.88"))]
     customer.delete()
     assert metrics() == [(1, 0, 0, 0)]
+
+
+@pytest.mark.django_db
+def test_equal_contract_values_count_each_link_once(lead: Lead, contract: Contract) -> None:
+    """Равные суммы принадлежат разным сделкам, свободная сделка дохода не даёт."""
+    Customer.objects.create(lead=lead, contract=contract)
+    second_lead = Lead.objects.create(
+        first_name="Ася",
+        last_name="Демо",
+        email="equal@example.invalid",
+        phone="+70000000009",
+        advertisement=lead.advertisement,
+    )
+    second = make_contract(contract.product, "Второй договор")
+    unused = make_contract(contract.product, "Свободный договор")
+    assert len({contract.pk, second.pk, unused.pk}) == 3
+    assert set(Contract.objects.values_list("cost", flat=True)) == {Decimal("350.25")}
+    active = Customer.objects.create(lead=second_lead, contract=second)
+    assert metrics() == [(2, 2, Decimal("700.50"), Decimal("1.75"))]
+    active.delete()
+    assert metrics() == [(2, 1, Decimal("350.25"), Decimal("0.88"))]
