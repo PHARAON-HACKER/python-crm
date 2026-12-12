@@ -8,20 +8,28 @@ from .files import document_path, validate_document
 class Contract(models.Model):
     """Контракт в CRM."""
 
+    previous_document: str = ""
     name = models.CharField("Название", max_length=160, unique=True)
     product = models.ForeignKey(
-        "products.Product", models.PROTECT, related_name="contracts",
+        "products.Product",
+        models.PROTECT,
+        related_name="contracts",
         verbose_name="Услуга",
     )
     document = models.FileField(
-        "Документ", upload_to=document_path, validators=[validate_document],
+        "Документ",
+        upload_to=document_path,
+        validators=[validate_document],
         help_text="PDF, DOCX или TXT в UTF-8, до 10 МиБ.",
     )
     signed_date = models.DateField("Дата заключения")
     start_date = models.DateField("Начало действия")
     end_date = models.DateField("Окончание действия")
     cost = models.DecimalField(
-        "Сумма контракта", max_digits=14, decimal_places=2, validators=[MinValueValidator(0)]
+        "Сумма контракта",
+        max_digits=14,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
     )
 
     class Meta:

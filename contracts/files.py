@@ -20,18 +20,25 @@ def validate_document(document: File[bytes]) -> None:
     """Проверяем размер, расширение и базовые признаки формата без распаковки."""
     if not document.size or document.size > MAX_SIZE:
         raise ValidationError("Документ должен быть непустым и не больше 10 МиБ.")
-    suffix = Path(document.name).suffix.lower()
+    suffix = Path(document.name or "").suffix.lower()
+    was_closed = document.closed
     try:
+        document.open("rb")
         if suffix == ".pdf" and document.read(5) == b"%PDF-":
             return
         if suffix == ".docx":
             with ZipFile(document) as archive:
-                if {"word/document.xml", "[Content_Types].xml"} <= set(archive.namelist()):
+                if {"word/document.xml", "[Content_Types].xml"} <= set(
+                    archive.namelist()
+                ):
                     return
         if suffix == ".txt" and "\0" not in document.read().decode("utf-8"):
             return
     except (BadZipFile, UnicodeDecodeError) as error:
         raise ValidationError("Не удалось прочитать документ.") from error
     finally:
-        document.seek(0)
+        if was_closed:
+            document.close()
+        else:
+            document.seek(0)
     raise ValidationError("Допустимы только документы PDF, DOCX или TXT в UTF-8.")
