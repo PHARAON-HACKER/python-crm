@@ -20,8 +20,7 @@ from products.models import Product
 def metrics() -> list[tuple[int, int, Decimal, Decimal | None]]:
     rows = AdvertisementStatisticsView().get_queryset()
     return [
-        (row.leads_count, row.customers_count, row.revenue, row.profit)
-        for row in rows
+        (row.leads_count, row.customers_count, row.revenue, row.profit) for row in rows
     ]
 
 

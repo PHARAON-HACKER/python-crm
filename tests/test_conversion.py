@@ -104,25 +104,46 @@ def test_reject_wrong_product_and_used_contract(
 
 
 @pytest.mark.django_db(transaction=True)
-def test_concurrent_conversion_of_same_lead(lead: Lead, contract: Contract) -> None:
-    """Разные сессии, потоки и соединения одновременно выбирают разные договоры."""
+@pytest.mark.parametrize("same_lead", [True, False], ids=["one-lead", "one-contract"])
+def test_concurrent_conversion(lead: Lead, contract: Contract, same_lead: bool) -> None:
+    """Два независимых запроса конкурируют за лида или за один договор."""
     user = employee("Менеджер")
-    other = make_contract(contract.product, "Параллельный")
+    if same_lead:
+        other = (lead, make_contract(contract.product, "Параллельный"))
+    else:
+        second = Lead.objects.create(
+            first_name="Тамара",
+            last_name="Тестова",
+            advertisement=lead.advertisement,
+            phone="+70000000001",
+            email="second@example.invalid",
+        )
+        other = (second, contract)
     barrier = Barrier(2, timeout=10)
 
-    def submit(item: Contract) -> int:
+    # Django Test Client получает контекст через глобальный сигнал template_rendered.
+    # Формы запрашиваем последовательно, на барьере синхронизируем именно запись.
+    requests = []
+    for source, item in [(lead, contract), other]:
+        browser = Client()
+        browser.force_login(user)
+        requests.append((browser, selection(browser, source), item.pk))
+
+    def submit(request: tuple[Client, str, int]) -> int:
         try:
-            browser = Client()
-            browser.force_login(user)
-            token = selection(browser, lead)
+            session, token, contract_id = request
             barrier.wait()
-            response = browser.post(
-                "/customers/new/", {"selection": token, "contract": item.pk}
+            response = session.post(
+                "/customers/new/", {"selection": token, "contract": contract_id}
             )
             return response.status_code
         finally:
             connections.close_all()
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        assert sorted(pool.map(submit, [contract, other])) == [200, 302]
-    assert Customer.objects.get().lead == lead
+        assert sorted(pool.map(submit, requests)) == [200, 302]
+    saved = Customer.objects.get()
+    if same_lead:
+        assert saved.lead == lead
+    else:
+        assert saved.contract == contract

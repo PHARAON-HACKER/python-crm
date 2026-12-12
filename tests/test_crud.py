@@ -136,3 +136,48 @@ def test_database_constraints(campaign: Advertisement, contract: Contract) -> No
     campaign.refresh_from_db()
     contract.refresh_from_db()
     assert campaign.budget == 400 and contract.end_date >= contract.start_date
+
+
+@pytest.mark.django_db(transaction=True)
+def test_conversion_preserves_attribution(
+    client: Client, lead: Lead, contract: Contract
+) -> None:
+    active = Customer.objects.create(lead=lead, contract=contract)
+    original = lead.advertisement
+    other = Product.objects.create(name="Вторая", description="Услуга", cost=1)
+    campaign = Advertisement.objects.create(
+        name="Новая", product=other, channel="Сайт", budget=10, status="active"
+    )
+    client.force_login(employee("Маркетолог"))
+    response = client.post(
+        f"/ads/{original.pk}/edit/",
+        {
+            "name": original.name,
+            "channel": original.channel,
+            "budget": 1,
+            "status": "active",
+            "product": other.pk,
+        },
+    )
+    assert response.context["form"].has_error("product")
+    client.force_login(employee("Оператор"))
+    response = client.post(
+        f"/leads/{lead.pk}/edit/",
+        {
+            "first_name": lead.first_name,
+            "last_name": lead.last_name,
+            "phone": lead.phone,
+            "email": lead.email,
+            "advertisement": campaign.pk,
+        },
+    )
+    assert response.context["form"].has_error("advertisement")
+    client.force_login(employee("Менеджер"))
+    response = client.post(f"/customers/{active.pk}/edit/", {"contract": 0})
+    assert response.context["form"].has_error("contract")
+    active.refresh_from_db()
+    assert (
+        active.lead.advertisement.product_id
+        == active.contract.product_id
+        == original.product_id
+    )
