@@ -1,0 +1,186 @@
+[
+  {
+    "model": "products.product",
+    "pk": 1,
+    "fields": {
+      "name": "Демо · Аудит",
+      "description": "Аудит для учебного магазина",
+      "cost": "25000.00"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 2,
+    "fields": {
+      "name": "Демо · Поддержка",
+      "description": "Поддержка для учебного магазина",
+      "cost": "25000.00"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 3,
+    "fields": {
+      "name": "Демо · Обучение",
+      "description": "Обучение для учебного магазина",
+      "cost": "25000.00"
+    }
+  },
+  {
+    "model": "advertisements.advertisement",
+    "pk": 1,
+    "fields": {
+      "name": "Демо · Поиск",
+      "product": 1,
+      "channel": "Поиск",
+      "status": "active",
+      "budget": "10000.00"
+    }
+  },
+  {
+    "model": "advertisements.advertisement",
+    "pk": 2,
+    "fields": {
+      "name": "Демо · Рекомендации",
+      "product": 2,
+      "channel": "Рекомендации",
+      "status": "active",
+      "budget": "0.00"
+    }
+  },
+  {
+    "model": "advertisements.advertisement",
+    "pk": 3,
+    "fields": {
+      "name": "Демо · Архив",
+      "product": 3,
+      "channel": "Архив",
+      "status": "finished",
+      "budget": "8000.00"
+    }
+  },
+  {
+    "model": "leads.lead",
+    "pk": 1,
+    "fields": {
+      "last_name": "Примерова",
+      "first_name": "Анна",
+      "middle_name": "",
+      "phone": "+70000000001",
+      "email": "demo1@example.invalid",
+      "advertisement": 1
+    }
+  },
+  {
+    "model": "leads.lead",
+    "pk": 2,
+    "fields": {
+      "last_name": "Тестов",
+      "first_name": "Иван",
+      "middle_name": "",
+      "phone": "+70000000002",
+      "email": "demo2@example.invalid",
+      "advertisement": 1
+    }
+  },
+  {
+    "model": "leads.lead",
+    "pk": 3,
+    "fields": {
+      "last_name": "Учебная",
+      "first_name": "Вера",
+      "middle_name": "",
+      "phone": "+70000000003",
+      "email": "demo3@example.invalid",
+      "advertisement": 2
+    }
+  },
+  {
+    "model": "leads.lead",
+    "pk": 4,
+    "fields": {
+      "last_name": "Макетов",
+      "first_name": "Лев",
+      "middle_name": "",
+      "phone": "+70000000004",
+      "email": "demo4@example.invalid",
+      "advertisement": 1
+    }
+  },
+  {
+    "model": "contracts.contract",
+    "pk": 1,
+    "fields": {
+      "name": "Демо · Договор 1",
+      "product": 1,
+      "document": "contracts/skillbox-demo-1.txt",
+      "signed_date": "2026-01-01",
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "cost": "25000.00"
+    }
+  },
+  {
+    "model": "contracts.contract",
+    "pk": 2,
+    "fields": {
+      "name": "Демо · Договор 2",
+      "product": 1,
+      "document": "contracts/skillbox-demo-2.txt",
+      "signed_date": "2026-01-01",
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "cost": "25000.00"
+    }
+  },
+  {
+    "model": "contracts.contract",
+    "pk": 3,
+    "fields": {
+      "name": "Демо · Договор 3",
+      "product": 2,
+      "document": "contracts/skillbox-demo-3.txt",
+      "signed_date": "2026-01-01",
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "cost": "25000.00"
+    }
+  },
+  {
+    "model": "contracts.contract",
+    "pk": 4,
+    "fields": {
+      "name": "Демо · Договор 4",
+      "product": 1,
+      "document": "contracts/skillbox-demo-4.txt",
+      "signed_date": "2026-01-01",
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "cost": "25000.00"
+    }
+  },
+  {
+    "model": "customers.customer",
+    "pk": 1,
+    "fields": {
+      "lead": 1,
+      "contract": 1
+    }
+  },
+  {
+    "model": "customers.customer",
+    "pk": 2,
+    "fields": {
+      "lead": 2,
+      "contract": 2
+    }
+  },
+  {
+    "model": "customers.customer",
+    "pk": 3,
+    "fields": {
+      "lead": 3,
+      "contract": 3
+    }
+  }
+]

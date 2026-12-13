@@ -5,7 +5,8 @@ from typing import Any
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.files.base import ContentFile
-from django.core.management.base import BaseCommand, CommandError
+from django.core.files.storage import default_storage
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 
 from advertisements.models import Advertisement
@@ -107,16 +108,46 @@ def create_sales(campaigns: list[Advertisement]) -> None:
             Customer.objects.get_or_create(lead=lead, defaults={"contract": contract})
 
 
+def prepare_fixture_files() -> None:
+    """Восстанавливаем только учебные файлы по ссылкам из crm_demo.json."""
+    documents = {
+        f"contracts/skillbox-demo-{number}.txt": f"Демо · Договор {number}"
+        for number in range(1, 5)
+    }
+    loaded = dict(
+        Contract.objects.filter(document__in=documents).values_list("document", "name")
+    )
+    if loaded != documents:
+        raise CommandError(
+            "Сначала загрузите фикстуру командой manage.py loaddata crm_demo."
+        )
+    for path, name in documents.items():
+        if not default_storage.exists(path):
+            content = f"{name}\nУчебный документ. Все сведения вымышлены.\n"
+            default_storage.save(path, ContentFile(content.encode("utf-8")))
+
+
 class Command(BaseCommand):
     """Демонстрационное наполнение только по явной команде."""
 
     help = "Добавить учебные данные и показать пароли только новых пользователей."
 
+    def add_arguments(self, parser: CommandParser) -> None:
+        """После loaddata данные CRM уже существуют."""
+        parser.add_argument(
+            "--prepare-fixture",
+            action="store_true",
+            help="После loaddata crm_demo создать только файлы и демо-пользователей.",
+        )
+
     def handle(self, *args: Any, **options: Any) -> None:
         """Печатаем данные для входа после успешной фиксации транзакции."""
         with transaction.atomic():
             credentials = create_accounts()
-            create_sales(create_campaigns())
+            if options["prepare_fixture"]:
+                prepare_fixture_files()
+            else:
+                create_sales(create_campaigns())
         for line in credentials:
             self.stdout.write(line)
         self.stdout.write("Демонстрационные данные готовы.")
